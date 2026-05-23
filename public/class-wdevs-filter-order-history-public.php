@@ -72,8 +72,9 @@ class Wdevs_Filter_Order_History_Public {
 		 * between the defined hooks and the functions defined in this
 		 * class.
 		 */
-
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/wdevs-filter-order-history-public.css', array(), $this->version, 'all' );
+		if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+			wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/wdevs-filter-order-history-public.css', array(), $this->version, 'all' );
+		}
 
 	}
 

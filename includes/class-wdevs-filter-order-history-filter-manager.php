@@ -188,9 +188,18 @@ class Wdevs_Filter_Order_History_Filter_Manager {
 
 		// Get customer orders to extract unique values
 		$customer_id = get_current_user_id();
+		$limit       = -1;
+
+		// Work around the SQLite incompatibility fixed by WooCommerce PR #64396.
+		// Remove when WooCommerce 11.0 is the minimum supported version.
+		// SQLite is used in Wordpress playground
+		if ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) {
+			$limit = max( 1, wc_get_customer_order_count( $customer_id ) );
+		}
+
 		$orders      = wc_get_orders( array(
 			'customer' => $customer_id,
-			'limit'    => -1,
+			'limit'    => $limit,
 			'return'   => 'objects',
 		) );
 

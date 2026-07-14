@@ -101,6 +101,20 @@ class Wdevs_Filter_Order_History_Woocommerce {
     }
 
     /**
+     * Check if the current admin screen is the OrderFinder WooCommerce settings tab.
+     *
+     * @since 1.0.3
+     */
+    public static function is_settings_page() {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended
+        return is_admin()
+            && isset( $_GET['page'], $_GET['tab'] )
+            && 'wc-settings' === $_GET['page']
+            && 'wdevs_foh' === $_GET['tab'];
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+    }
+
+    /**
      * Declare WooCommerce compatibility
      *
      * @since 1.0.0
@@ -182,21 +196,6 @@ class Wdevs_Filter_Order_History_Woocommerce {
      */
     public function update_settings() {
         woocommerce_update_options( $this->get_settings() );
-    }
-
-    /**
-     * Output footer info
-     *
-     * @since    1.0.0
-     */
-    public function render_footer_info() {
-        $text = sprintf(
-        /* translators: %s: Link to author site. */
-                __( ' OrderFinder - Filter Order History for WooCommerce is developed by %s. Your trusted WordPress & WooCommerce plugin partner from the Netherlands.', 'filter-order-history-for-woocommerce' ),
-                '<a href="https://products.wijnberg.dev" target="_blank" rel="noopener">Wijnberg Developments</a>'
-        );
-
-        echo '<span style="padding: 0 30px; background: #f0f0f1; display: block;">' . wp_kses_post( $text ) . '</span>';
     }
 
     /**

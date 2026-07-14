@@ -16,7 +16,7 @@
  * Plugin Name:       OrderFinder - Filter Order History for WooCommerce
  * Plugin URI:        https://products.wijnberg.dev
  * Description:       Let customers filter and search their order history with advanced options and customizable columns.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Author:            Wijnberg Developments
  * Author URI:        https://products.wijnberg.dev/
  * License:           GPL-2.0+
@@ -27,7 +27,7 @@
  * Tested up to:         7.0
  * Requires PHP:         7.4
  * WC requires at least: 7.0.0
- * WC tested up to:      10.7.0
+ * WC tested up to:      10.9.4
  * Requires Plugins:     woocommerce
  */
 
@@ -41,7 +41,7 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'WDEVS_FILTER_ORDER_HISTORY_VERSION', '1.0.2' );
+define( 'WDEVS_FILTER_ORDER_HISTORY_VERSION', '1.0.3' );
 
 /**
  * The code that runs during plugin activation.

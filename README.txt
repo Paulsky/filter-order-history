@@ -3,7 +3,7 @@ Contributors: wijnbergdevelopments
 Tags: woocommerce, orders, filter, search, columns
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,6 +13,8 @@ Let customers filter and search their order history with advanced options and cu
 == Description ==
 
 OrderFinder - Filter Order History for WooCommerce enhances your WooCommerce store by allowing customers to filter and search their order history using multiple criteria. This plugin adds customizable column displays and an intuitive filtering interface to the standard WooCommerce "My Account > Orders" page. The enhanced filtering capabilities are particularly useful when combined with plugins like [WooCommerce Address Book](https://wordpress.org/plugins/woo-address-book/).
+
+> **See OrderFinder - Filter Order History for WooCommerce in action:** [Try the live demo →](https://wordpress.org/plugins/filter-order-history-for-woocommerce/?preview=1)
 
 === Key features ===
 
@@ -90,6 +92,11 @@ Yes, use the drag-and-drop interface in WooCommerce > Settings > Filter Order Hi
 1. Enhanced order history page with filtering interface and custom columns
 
 == Changelog ==
+
+= 1.0.3 =
+* Added `blueprint.json` for an interactive WordPress Playground demo
+* Tested WordPress 7.0.1
+* Tested WooCommerce 10.9.4
 
 = 1.0.2 =
 * Tested WordPress 7.0

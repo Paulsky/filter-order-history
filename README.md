@@ -85,6 +85,7 @@ After configuration, navigate to the My Account > Orders page on your website. Y
 
 Currently supported languages:
 - English
+- Dutch
 
 If you would like to add support for a new language or improve existing translations, please let us know by opening an issue or contacting us through our website.
 

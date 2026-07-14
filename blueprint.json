@@ -1,0 +1,80 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/my-account/orders/",
+	"features": {
+		"networking": true
+	},
+	"extraLibraries": [ "wp-cli" ],
+	"login": true,
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "woocommerce"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "filter-order-history-for-woocommerce"
+			},
+			"ifAlreadyInstalled": "skip"
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "filter-order-history-for-woocommerce/wdevs-filter-order-history.php"
+		},
+		{
+			"step": "mkdir",
+			"path": "/wordpress/wp-content/mu-plugins"
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/mu-plugins/filter-order-history-for-woocommerce-demo.php",
+			"data": "<?php\nadd_action( 'wp_body_open', function () {\n\techo '<aside role=\"complementary\" aria-label=\"OrderFinder - Filter Order History for WooCommerce\" style=\"box-sizing:border-box;width:100%;padding:.75rem 1rem;text-align:center;background:#1e1e1e;color:#fff\">👋 Questions or want to learn more? <a href=\"https://products.wijnberg.dev/product/wordpress/plugins/filter-order-history/\" style=\"color:inherit;font-weight:600\">Explore OrderFinder →</a><small style=\"display:block;margin-top:.25rem;opacity:.75\">Looking for the settings? <a href=\"/wp-admin/admin.php?page=wc-settings&amp;tab=wdevs_foh\" style=\"color:inherit\">Open them here →</a></small></aside>';\n} );\n\nfunction wdevs_filter_order_history_demo_hidden_page_ids() {\n\tstatic $page_ids;\n\n\tif ( isset( $page_ids ) ) {\n\t\treturn $page_ids;\n\t}\n\n\t$sample_page = get_page_by_path( 'sample-page' );\n\t$page_ids    = array_filter(\n\t\tarray(\n\t\t\tfunction_exists( 'wc_get_page_id' ) ? wc_get_page_id( 'cart' ) : 0,\n\t\t\tfunction_exists( 'wc_get_page_id' ) ? wc_get_page_id( 'checkout' ) : 0,\n\t\t\t$sample_page ? $sample_page->ID : 0,\n\t\t)\n\t);\n\n\treturn array_map( 'absint', $page_ids );\n}\n\nadd_filter( 'wp_list_pages_excludes', function ( $excluded ) {\n\treturn array_values( array_unique( array_merge( $excluded, wdevs_filter_order_history_demo_hidden_page_ids() ) ) );\n} );\n\nadd_filter( 'wp_get_nav_menu_items', function ( $items ) {\n\tif ( ! is_array( $items ) ) {\n\t\treturn $items;\n\t}\n\n\t$hidden_page_ids = wdevs_filter_order_history_demo_hidden_page_ids();\n\n\treturn array_values(\n\t\tarray_filter(\n\t\t\t$items,\n\t\t\tfunction ( $item ) use ( $hidden_page_ids ) {\n\t\t\t\treturn ! in_array( (int) $item->object_id, $hidden_page_ids, true );\n\t\t\t}\n\t\t)\n\t);\n} );\n"
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "OrderFinder for WooCommerce Demo",
+				"woocommerce_allow_tracking": "no",
+				"woocommerce_currency": "USD",
+				"woocommerce_default_country": "US:NY",
+				"woocommerce_onboarding_profile": {
+					"skipped": true
+				},
+				"woocommerce_coming_soon": "no",
+				"permalink_structure": "/%postname%/",
+				"wdevs_foh_selected_fields": [
+					"status",
+					"billing_city",
+					"billing_last_name"
+				]
+			}
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp transient delete _wc_activation_redirect"
+		},
+		{
+			"step": "importWxr",
+			"file": {
+				"resource": "vfs",
+				"path": "/wordpress/wp-content/plugins/woocommerce/sample-data/sample_products.xml"
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php\nrequire '/wordpress/wp-load.php';\n\n$products = wc_get_products( array( 'limit' => 4, 'status' => 'publish' ) );\n\nif ( empty( $products ) ) {\n\tthrow new RuntimeException( 'No WooCommerce sample products were imported.' );\n}\n\n$demo_orders = array(\n\tarray( 'first_name' => 'Alex', 'last_name' => 'Johnson', 'address' => '123 Maple Street', 'city' => 'New York', 'state' => 'NY', 'postcode' => '10001', 'status' => 'completed', 'days_ago' => 3 ),\n\tarray( 'first_name' => 'Sam', 'last_name' => 'Williams', 'address' => '456 Oak Avenue', 'city' => 'Los Angeles', 'state' => 'CA', 'postcode' => '90001', 'status' => 'processing', 'days_ago' => 12 ),\n\tarray( 'first_name' => 'Jamie', 'last_name' => 'Brown', 'address' => '789 Pine Road', 'city' => 'Chicago', 'state' => 'IL', 'postcode' => '60601', 'status' => 'on-hold', 'days_ago' => 35 ),\n\tarray( 'first_name' => 'Taylor', 'last_name' => 'Davis', 'address' => '321 Cedar Lane', 'city' => 'Seattle', 'state' => 'WA', 'postcode' => '98101', 'status' => 'cancelled', 'days_ago' => 70 ),\n);\n\nforeach ( $demo_orders as $index => $demo_order ) {\n\t$order = wc_create_order( array( 'customer_id' => 1 ) );\n\t$order->add_product( $products[ $index % count( $products ) ], $index + 1 );\n\t$order->set_address(\n\t\tarray(\n\t\t\t'first_name' => $demo_order['first_name'],\n\t\t\t'last_name'  => $demo_order['last_name'],\n\t\t\t'email'      => 'demo@example.com',\n\t\t\t'phone'      => '+1 202-555-0147',\n\t\t\t'address_1'  => $demo_order['address'],\n\t\t\t'city'       => $demo_order['city'],\n\t\t\t'state'      => $demo_order['state'],\n\t\t\t'postcode'   => $demo_order['postcode'],\n\t\t\t'country'    => 'US',\n\t\t),\n\t\t'billing'\n\t);\n\t$order->set_address(\n\t\tarray(\n\t\t\t'first_name' => $demo_order['first_name'],\n\t\t\t'last_name'  => $demo_order['last_name'],\n\t\t\t'address_1'  => $demo_order['address'],\n\t\t\t'city'       => $demo_order['city'],\n\t\t\t'state'      => $demo_order['state'],\n\t\t\t'postcode'   => $demo_order['postcode'],\n\t\t\t'country'    => 'US',\n\t\t),\n\t\t'shipping'\n\t);\n\t$order->set_payment_method( 'bacs' );\n\t$order->set_payment_method_title( 'Direct bank transfer' );\n\t$order->set_date_created( time() - ( $demo_order['days_ago'] * DAY_IN_SECONDS ) );\n\t$order->calculate_totals();\n\t$order->set_status( $demo_order['status'] );\n\t$order->save();\n}\n"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp rewrite flush"
+		}
+	]
+}

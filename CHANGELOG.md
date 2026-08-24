@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to the OrderFinder - Filter Order History for WooCommerce plugin will be documented in this file.
 
+## [1.0.4] - 2026-08-23
+### Updated
+- Tested WordPress 7.1
+- Tested WooCommerce 11.0.1
+
 ## [1.0.3] - 2026-07-14
 ### Added
 - Added `blueprint.json` for an interactive WordPress Playground demo

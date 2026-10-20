@@ -99,9 +99,13 @@ if ( empty( $filter_fields ) || ! is_array( $filter_fields ) ) {
             <ul>
 				<?php foreach ( array_filter( $current_filters ) as $filter_key => $filter_value ) : ?>
 					<?php if ( isset( $filter_fields[ str_replace( array( '_from', '_to' ), '', $filter_key ) ] ) ) : ?>
+						<?php
+						$field_config = $filter_fields[ str_replace( array( '_from', '_to' ), '', $filter_key ) ];
+						$filter_label = is_scalar( $filter_value ) ? ( $field_config['options'][ $filter_value ] ?? $filter_value ) : implode( ', ', $filter_value );
+						?>
                         <li>
                             <strong><?php echo esc_html( $filter_fields[ str_replace( array( '_from', '_to' ), '', $filter_key ) ]['label'] ); ?>:</strong>
-							<?php echo esc_html( $filter_value ); ?>
+							<?php echo esc_html( $filter_label ); ?>
                         </li>
 					<?php endif; ?>
 				<?php endforeach; ?>

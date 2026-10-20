@@ -1,12 +1,14 @@
 {
 	"name": "wdevs-filter-order-history",
-	"version": "1.0.4",
+	"version": "1.0.5",
 	"description": "Let customers filter and search their order history with advanced options and customizable columns.",
 	"author": "Wijnberg Developments <contact@wijnberg.dev>",
 	"license": "GPL-2.0-or-later",
 	"scripts": {
 		"format": "wp-scripts format",
-		"plugin-zip": "wp-scripts plugin-zip --root-folder=filter-order-history-for-woocommerce",
+		"plugin-zip": "node scripts/build-plugin.cjs",
+		"release-notes": "node scripts/prepare-release.cjs",
+		"version:set": "node scripts/version.cjs",
 		"deploy": "npm run format && npm run plugin-zip"
 	},
 	"files": [
@@ -15,10 +17,14 @@
 		"languages",
 		"public",
 		"wdevs-filter-order-history.php",
+		"index.php",
+		"uninstall.php",
+		"blueprint.json",
 		"LICENSE.txt",
 		"README.txt"
 	],
 	"devDependencies": {
-		"@wordpress/scripts": "^32.6.0"
+		"@wordpress/scripts": "^32.6.0",
+		"adm-zip": "^0.5.16"
 	}
 }

@@ -208,6 +208,12 @@ class Wdevs_Filter_Order_History_Filter_Manager {
 		// Extract unique values from orders
 		foreach ( $orders as $order ) {
 			foreach ( $select_fields as $field ) {
+				if ( 'number' === $field ) {
+					// Keep custom order numbers as labels and query by the underlying order ID.
+					$unique_values[ $field ][ $order->get_id() ] = $order->get_order_number();
+					continue;
+				}
+
 				$method = 'get_' . $field;
 				if ( method_exists( $order, $method ) ) {
 					$value = $order->$method();
@@ -225,8 +231,8 @@ class Wdevs_Filter_Order_History_Filter_Manager {
 		foreach ( $select_fields as $field ) {
 			if ( isset( $unique_values[ $field ] ) ) {
 				$options = array();
-				foreach ( $unique_values[ $field ] as $value ) {
-					$options[ $value ] = $this->translate_option_value( $field, $value );
+				foreach ( $unique_values[ $field ] as $option_value => $value ) {
+					$options[ $option_value ] = $this->translate_option_value( $field, $value );
 				}
 				$filter_fields[ $field ]['options'] = $options;
 			}
@@ -414,7 +420,7 @@ class Wdevs_Filter_Order_History_Filter_Manager {
 
 		// Second pass: handle other filters
 		foreach ( $filters as $filter_key => $filter_value ) {
-			if ( empty( $filter_value ) ) {
+			if ( '' === $filter_value || array() === $filter_value ) {
 				continue;
 			}
 
@@ -433,6 +439,19 @@ class Wdevs_Filter_Order_History_Filter_Manager {
 			// Handle other filters with field validation
 			$allowed_fields = $this->get_selected_columns();
 			if ( in_array( $filter_key, $allowed_fields, true ) ) {
+				if ( 'number' === $filter_key ) {
+					$order_id  = is_scalar( $filter_value ) && ctype_digit( (string) $filter_value ) ? (int) $filter_value : 0;
+					$order_ids = array( $order_id );
+
+					if ( ! empty( $query_args['post__in'] ) ) {
+						$order_ids = array_intersect( $query_args['post__in'], $order_ids );
+					}
+
+					// Both HPOS and legacy storage support post__in. An empty list would match every order.
+					$query_args['post__in'] = $order_ids ? array_values( $order_ids ) : array( 0 );
+					continue;
+				}
+
 				$query_args[ $filter_key ] = $filter_value;
 			}
 		}

@@ -2,8 +2,8 @@
 Contributors: wijnbergdevelopments
 Tags: woocommerce, orders, filter, search, columns
 Requires at least: 6.0
-Tested up to: 7.1.3
-Stable tag: 1.0.5
+Tested up to: 7.2
+Stable tag: 1.0.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -92,6 +92,10 @@ Yes, use the drag-and-drop interface in WooCommerce > Settings > Filter Order Hi
 1. Enhanced order history page with filtering interface and custom columns
 
 == Changelog ==
+
+= 1.0.6 =
+* Tested WordPress 7.2
+* Fixed WooCommerce HPOS compatibility declaration for the installed plugin directory
 
 = 1.0.5 =
 * Tested WordPress 7.1.3

@@ -121,7 +121,7 @@ class Wdevs_Filter_Order_History_Woocommerce {
      */
     public function declare_compatibility() {
         if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
-            \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', 'filter-order-history-for-woocommerce/wdevs-filter-order-history.php', true );
+            \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', dirname( __DIR__ ) . '/wdevs-filter-order-history.php', true );
         }
     }
 
